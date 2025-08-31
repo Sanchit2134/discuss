@@ -3,19 +3,23 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { z } from "zod";// Use the actual relative path in your project
+import { Topic } from '@prisma/client';
+
+
+
 
 type CreateTopicFormState = {
     errors: {
         name?: string[],
-        description?: string[],
+        description?: string[], 
         formError?: string[]
     }
 } 
 
 //Form Validation
 const createTopicSchema = z.object({
-    name: z.string().min(3).regex(/^[a-z-]-$/, {message: "Must be in lowercase letter without space "}),
+    name: z.string().min(3).regex(/^[a-z-]+$/, {message: "Must be in lowercase letter without space "}),
     description: z.string().min(10)
 }) 
 
@@ -39,9 +43,9 @@ export const createForm = async(prevState:CreateTopicFormState ,formData:FormDat
             }
         }
     }
-     let topic: Topic
+    let topic: Topic 
     try {
-        await prisma.topic.create({
+        topic = await prisma.topic.create({
             data:{
                 slug: result.data.name,
                 description: result.data.description
